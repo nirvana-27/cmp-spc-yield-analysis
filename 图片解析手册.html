@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>项目C图片解析手册 · 鹏博专用</title>
+<style>
+  :root {
+    --bg: #0f1729;
+    --panel: #1a2238;
+    --panel2: #232b44;
+    --text: #e4e7ef;
+    --text-dim: #98a0b8;
+    --accent: #4f8cff;
+    --accent2: #00d4aa;
+    --warning: #ff6b6b;
+    --caution: #ffb84d;
+    --border: #2a3354;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 24px; }
+  header {
+    background: linear-gradient(135deg, #1a2238, #2a3354);
+    padding: 32px 24px;
+    border-radius: 16px;
+    margin-bottom: 28px;
+    border-left: 5px solid var(--accent);
+  }
+  h1 { margin: 0 0 8px 0; font-size: 28px; color: #fff; }
+  h1 .badge {
+    display: inline-block;
+    background: var(--accent2);
+    color: #0f1729;
+    font-size: 13px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    margin-left: 10px;
+    font-weight: 600;
+  }
+  .subtitle { color: var(--text-dim); font-size: 15px; margin-top: 6px; }
+  .quick-nav {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 28px;
+  }
+  .quick-nav b { color: var(--accent2); }
+  .quick-nav a { color: var(--accent); text-decoration: none; margin-right: 18px; }
+
+  .term-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 18px;
+  }
+  .term-card h3 {
+    margin: 0 0 6px 0;
+    color: var(--accent2);
+    font-size: 19px;
+  }
+  .term-card .full {
+    color: var(--text-dim);
+    font-size: 13px;
+    font-style: italic;
+    margin-bottom: 12px;
+  }
+  .term-card .meta {
+    display: inline-block;
+    background: var(--panel2);
+    color: var(--text-dim);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin-right: 6px;
+  }
+  .term-card .meta.tag-cn { color: var(--accent2); }
+  .term-card .meta.tag-warn { color: var(--caution); }
+  .term-card .meta.tag-vip { color: var(--warning); }
+  .term-card p { margin: 8px 0; }
+  .term-card .analogy {
+    background: var(--panel2);
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 4px;
+    color: var(--text);
+  }
+  .term-card .interview {
+    background: rgba(79,140,255,0.08);
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px;
+    margin: 10px 0;
+    border-radius: 4px;
+    color: #cfd8ec;
+  }
+  .term-card .interview::before { content: "💡 面试话术："; color: var(--accent); font-weight: bold; }
+
+  .figure-block {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 32px;
+  }
+  .figure-block h2 {
+    margin: 0 0 6px 0;
+    color: #fff;
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .figure-block .fig-num {
+    background: var(--accent);
+    color: #fff;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: bold;
+  }
+  .figure-block .fig-intro { color: var(--text-dim); margin: 8px 0 18px 0; }
+  .figure-block img {
+    max-width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    display: block;
+    margin: 0 auto;
+  }
+  .annotation-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+  }
+  .anno {
+    background: var(--panel2);
+    border-radius: 8px;
+    padding: 14px;
+    border-left: 3px solid var(--accent);
+  }
+  .anno.warn { border-left-color: var(--warning); }
+  .anno.caution { border-left-color: var(--caution); }
+  .anno.good { border-left-color: var(--accent2); }
+  .anno b { color: var(--text); font-size: 15px; }
+  .anno .what { color: var(--text-dim); font-size: 13px; margin-top: 4px; }
+  .anno .meaning { color: var(--text); font-size: 14px; margin-top: 8px; }
+
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: 14px;
+  }
+  .summary-table th, .summary-table td {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    text-align: left;
+  }
+  .summary-table th {
+    background: var(--panel2);
+    color: var(--accent2);
+  }
+  .summary-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .compare-grid > div {
+    background: var(--panel2);
+    padding: 14px;
+    border-radius: 8px;
+  }
+  .compare-grid h4 { margin: 0 0 6px 0; color: var(--accent2); }
+  .compare-grid p { margin: 4px 0; color: var(--text-dim); font-size: 14px; }
+
+  .flow {
+    background: var(--panel2);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+  .flow-step {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 0;
+  }
+  .flow-step .n {
+    background: var(--accent);
+    color: #fff;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .flow-step .t { color: var(--text); }
+
+  .golden {
+    background: linear-gradient(135deg, rgba(79,140,255,0.15), rgba(0,212,170,0.10));
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 24px 0;
+  }
+  .golden h3 { color: var(--accent2); margin: 0 0 10px 0; }
+  .golden p { margin: 6px 0; }
+
+  footer {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 13px;
+    padding: 30px 0 10px 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>项目C图片解析手册<span class="badge">鹏博专用</span></h1>
+  <div class="subtitle">把每张图的每个专业名词，用最通俗的话讲清楚</div>
+</header>
+
+<div class="quick-nav">
+  <b>快速跳转：</b>
+  <a href="#part1">① 名词速查表</a>
+  <a href="#fig1">② X-bar/R图详解</a>
+  <a href="#fig2">③ 报警图详解</a>
+  <a href="#fig3">④ 总报告详解</a>
+  <a href="#part5">⑤ 面试怎么讲</a>
+</div>
+
+<!-- =================== 第一部分：名词速查表 =================== -->
+<h2 style="color:#fff;border-left:4px solid var(--accent2);padding-left:12px;" id="part1">① 核心名词速查表（先记这些）</h2>
+<p style="color:var(--text-dim);">这三张图里出现的所有黑话，按"看到→懂意思→懂用"三档讲解。面试时被问到这些，能直接说人话。</p>
+
+<div class="term-card">
+  <h3>SPC</h3>
+  <div class="full">Statistical Process Control（统计过程控制）</div>
+  <span class="meta tag-cn">核心黑话</span>
+  <span class="meta">出现次数：标题</span>
+  <p><b>一句话讲清：</b>用统计图的方法，实时监控"生产线是不是在正常干活"。一旦发现产线有跑偏的苗头，立刻报警。</p>
+  <div class="analogy">
+    <b>生活类比：</b>汽车仪表盘。SPC就是半导体产线的"仪表盘"——油表（温度）、转速表（厚度）、故障灯（OOC报警）。司机不看仪表盘就要翻车，工程师不看SPC就要出废片。
+  </div>
+</div>
+
+<div class="term-card">
+  <h3>子组（Subgroup）</h3>
+  <div class="full">从工序中抽出来的一小批样本（这里是5片wafer）</div>
+  <span class="meta tag-cn">基础概念</span>
+  <p><b>一句话讲清：</b>不能一次测所有wafer，按"批次"抽样，每批抽5片，算这一批的均值和波动。</p>
+  <div class="analogy">
+    <b>生活类比：</b>你想知道一锅汤咸不咸，不能把整锅都喝了，舀一小勺尝尝——这"一小勺"就是子组。5片就是5"勺"wafer。
+  </div>
+</div>
+
+<div class="term-card">
+  <h3>X-bar（X̄）</h3>
+  <div class="full">子组均值 = 5片wafer厚度的平均值</div>
+  <span class="meta tag-cn">核心指标</span>
+  <span class="meta">图1上半部分蓝线</span>
+  <p><b>一句话讲清：</b>每一批5片wafer的平均厚度。每个蓝点代表"这一批5片大概多厚"。</p>
+  <p><b>为什么重要：</b>X-bar反映的是<b>"产线的中心位置有没有漂"</b>。比如目标厚度500nm，如果X-bar从500漂到515，就说明CMP磨得不够了。</p>
+</div>
+
+<div class="term-card">
+  <h3>R（Range）</h3>
+  <div class="full">子组极差 = 5片中最厚 - 5片中最薄</div>
+  <span class="meta tag-cn">核心指标</span>
+  <span class="meta">图1下半部分橙线</span>
+  <p><b>一句话讲清：</b>同一批5片wafer，厚度最不均匀的程度。每个橙点代表"这一批5片差距多大"。</p>
+  <p><b>为什么重要：</b>R反映的是<b>"产线稳不稳定"</b>。X-bar对了（中心对）但R太大（波动大），说明工艺不稳，可能今天厚明天薄。</p>
+  <div class="analogy">
+    <b>生活类比：</b>你去打靶，X-bar看的是"平均打在几环"，R看的是"打得散不散"。全打7环最好（X对、R小），全打6环也行（X偏一点但稳定），最差是忽6忽9忽7（R大）。
+  </div>
+</div>
+
+<div class="term-card">
+  <h3>CL / UCL / LCL</h3>
+  <div class="full">Center Line / Upper Control Limit / Lower Control Limit</div>
+  <span class="meta tag-cn">三条线</span>
+  <span class="meta tag-warn">重点区分规格限</span>
+  <p><b>一句话讲清：</b>三条线是产线<b>自己历史的"正常范围"</b>。不是产品合格不合格，是产线有没有跑偏。</p>
+  <ul>
+    <li><b style="color:var(--accent2);">CL（中心线）</b>：历史平均值，499.6nm。目标值的近似。</li>
+    <li><b style="color:var(--warning);">UCL（控制上限）</b>：505.1nm。X-bar超过这条线就报警。</li>
+    <li><b style="color:var(--warning);">LCL（控制下限）</b>：494.1nm。X-bar低于这条线就报警。</li>
+  </ul>
+  <div class="analogy">
+    <b>常见误区：</b>"UCL=505超过就产品报废"——<b>错！</b>UCL/LCL是产线"自己和自己比"的控制线，跟产品规格线（USL/LSL）不是一回事。控制线超了，产品可能还能用（OOC不一定OOS）；但如果不处理，下一步就可能OOS了。
+  </div>
+</div>
+
+<div class="term-card">
+  <h3>USL / LSL</h3>
+  <div class="full">Upper / Lower Specification Limit（规格上限/下限）</div>
+  <span class="meta tag-warn">必须和UCL/LCL区分</span>
+  <span class="meta">图3b中两条红色虚线</span>
+  <p><b>一句话讲清：</b>客户/设计要求的"产品合格范围"。我们的wafer厚度必须落在LSL和USL之间。</p>
+  <p><b>关键区别：</b></p>
+  <div class="compare-grid">
+    <div>
+      <h4>控制限 UCL/LCL</h4>
+      <p>• 来自"产线历史数据"</p>
+      <p>• 关注"产线稳不稳"</p>
+      <p>• 超了 = 工艺漂移</p>
+    </div>
+    <div>
+      <h4>规格限 USL/LSL</h4>
+      <p>• 来自"客户/设计要求"</p>
+      <p>• 关注"产品合不合格"</p>
+      <p>• 超了 = 产品报废</p>
+    </div>
+  </div>
+</div>
+
+<div class="term-card">
+  <h3>OOC / OOS</h3>
+  <div class="full">Out of Control / Out of Specification</div>
+  <span class="meta tag-vip">面试必考</span>
+  <p><b>一句话讲清：</b>两个完全不同的概念，面试经常一起问。</p>
+  <div class="compare-grid">
+    <div>
+      <h4>OOC（过程失控）</h4>
+      <p>数据点跑出控制限/触发判异规则</p>
+      <p style="color:var(--accent2);">产品<b>可能</b>仍然合格，但工艺出了问题，必须排查原因</p>
+    </div>
+    <div>
+      <h4>OOS（超出规格）</h4>
+      <p>数据点跑出规格限（USL/LSL）</p>
+      <p style="color:var(--warning);">产品<b>一定</b>不合格，必须报废或返工</p>
+    </div>
+  </div>
+  <div class="analogy">
+    <b>经典关系：</b>OOC ≠ OOS，但OOC若不处理会演变成OOS。SPC的核心价值就是<b>在OOC阶段就发现，避免变成OOS</b>——早发现早治疗，省钱。
+  </div>
+  <div class="interview">
+    面试官问"OOC一定意味着产品不合格吗？"——答："不一定。OOC是统计层面的异常，产品可能还在规格内；但必须investigate，不处理就会演变成OOS。"
+  </div>
+</div>
+
+<div class="term-card">
+  <h3>Western Electric Rules（韦氏判异规则）</h3>
+  <div class="full">一套标准的"报警规则"</div>
+  <span class="meta tag-vip">面试加分项</span>
+  <span class="meta">图2红圈 = 触发这些规则的点</span>
+  <p><b>一句话讲清：</b>不只看"超3σ"这一种异常，业界用一套8条规则识别更隐蔽的偏移。本项目实现了4条最常用的：</p>
+  <div class="flow">
+    <div class="flow-step"><span class="n">1</span><span class="t"><b style="color:var(--warning);">超3σ规则</b>：任1个点超过UCL/LCL（最严格）</span></div>
+    <div class="flow-step"><span class="n">2</span><span class="t"><b style="color:var(--warning);">连续9点同侧</b>：连续9个点全在中心线同一侧（说明有系统性偏移）</span></div>
+    <div class="flow-step"><span class="n">3</span><span class="t"><b style="color:var(--warning);">连续6点趋势</b>：连续6个点单调上升或下降（说明在持续漂移）</span></div>
+    <div class="flow-step"><span class="n">4</span><span class="t"><b style="color:var(--warning);">2σ警戒</b>：连续3点中有2点超出2σ同侧（潜在异常预警）</span></div>
+  </div>
+  <div class="interview">
+    这套规则是面试必杀器。能在简历/面试里说出来"我实现了Western Electric 4条判异规则"，比说"我会SPC"含金量高10倍。
+  </div>
+</div>
+
+<div class="term-card">
+  <h3>Cpk</h3>
+  <div class="full">Process Capability Index（过程能力指数）</div>
+  <span class="meta tag-vip">面试必考</span>
+  <span class="meta">图3c三根柱子的数值</span>
+  <p><b>一句话讲清：</b>产线"做出合格产品的能力"打分。Cpk越高，工艺越强。</p>
+  <p><b>判读标准（业界通用）：</b></p>
+  <table class="summary-table">
+    <tr><th>Cpk值</th><th>能力等级</th><th>工程师怎么做</th></tr>
+    <tr><td>Cpk ≥ 1.67</td><td style="color:var(--accent2);">过剩（可放宽检验）</td><td>考虑降低检验频次、节约成本</td></tr>
+    <tr><td>1.33 ≤ Cpk < 1.67</td><td style="color:var(--accent2);">充足</td><td>维持现状，持续监控</td></tr>
+    <tr><td>1.00 ≤ Cpk < 1.33</td><td style="color:var(--caution);">临界</td><td>需要改进，排查变异源</td></tr>
+    <tr><td>Cpk < 1.00</td><td style="color:var(--warning);">不足</td><td>必须立即整改，停产分析</td></tr>
+    <tr><td>Cpk < 0</td><td style="color:var(--warning);">完全失控</td><td>均值已落在规格外，紧急停产</td></tr>
+  </table>
+  <div class="analogy">
+    <b>本项目Cpk解读：</b>
+    <ul>
+      <li>正常期 Cpk=1.25：能力一般（虽然不是最优，但对一个粗糙的模拟数据已经够用）</li>
+      <li>漂移期 Cpk=0.97：能力不足，厚度已经接近超规格</li>
+      <li>异常期 Cpk=<b style="color:var(--warning);">-0.08</b>：负的！说明均值已经掉到规格线外面了，产线彻底崩盘</li>
+    </ul>
+  </div>
+  <div class="interview">
+    面试官问"Cpk是什么？怎么用？"——按上面表格答"≥1.33充足、1.00~1.33临界、<1.00不足"，再补一句"我们项目实测从1.25退化到-0.08，正好覆盖了三个等级"。
+  </div>
+</div>
+
+<div class="term-card">
+  <h3>σ（西格玛）</h3>
+  <div class="full">标准差（Standard Deviation）</div>
+  <span class="meta">基础统计</span>
+  <p><b>一句话讲清：</b>数据"散不散"的度量。σ越小，工艺越稳。</p>
+  <p><b>工业6σ：</b>现代制造业追求"6σ"质量水平——意味着每百万次操作中只有3.4次缺陷。本项目用的是4σ，模拟CMP正常工艺波动。</p>
+</div>
+
+<div class="term-card">
+  <h3>CMP / Slurry / 研磨垫</h3>
+  <div class="full">CMP=化学机械抛光；Slurry=研磨液；研磨垫=pad</div>
+  <span class="meta">工艺背景</span>
+  <p><b>CMP是什么：</b>用化学反应+机械研磨把wafer表面磨平。这是芯片制造中"平坦化"的核心工序——磨不平，下一步光刻就糊了。</p>
+  <p><b>Slurry：</b>研磨液，含有化学腐蚀成分和微小磨料颗粒，是"磨"的源头。</p>
+  <p><b>研磨垫（pad）：</b>用来抛光的软垫，有寿命，用久了会"老化"——磨得越来越慢，厚度就会越积越厚（就像菜刀越用越钝）。本项目第11天开始的漂移就是模拟pad老化。</p>
+</div>
+
+<!-- =================== 第二部分：图1详解 =================== -->
+<div class="figure-block" id="fig1">
+  <h2><span class="fig-num">1</span>X-bar/R 控制图（最基础最核心）</h2>
+  <p class="fig-intro">这是SPC的"经典款"，几乎所有Fab厂的工程师每天看的第一张图。分上下两部分。</p>
+  <img src="print/xbar_r_chart.png" alt="X-bar/R控制图">
+
+  <h3 style="color:var(--accent2);margin-top:24px;">📊 上半部分：X-bar 图（监控"中心位置"）</h3>
+  <div class="annotation-grid">
+    <div class="anno">
+      <b>🔵 蓝色折线（X-bar）</b>
+      <div class="what">每批5片wafer的厚度平均值</div>
+      <div class="meaning">90个点 = 90批次。点的位置 = 这一批5片大概多厚。</div>
+    </div>
+    <div class="anno good">
+      <b>🟢 绿色实线（CL=499.6）</b>
+      <div class="what">中心线 = 历史平均值</div>
+      <div class="meaning">目标厚度500nm附近。CL=499.6说明产线在按设计目标跑。</div>
+    </div>
+    <div class="anno warn">
+      <b>🔴 红色虚线（UCL=505.1 / LCL=494.1）</b>
+      <div class="what">控制上限/下限</div>
+      <div class="meaning">X-bar超过这两条线 → 立即报警。这两条线是"产线自己历史的正常范围"，由σ算出（≈ ± 3σ）。</div>
+    </div>
+    <div class="anno caution">
+      <b>👀 怎么读这张图</b>
+      <div class="what">看趋势，不看噪声</div>
+      <div class="meaning">0-40批：点在绿线附近小幅波动（正常）。40批后：点开始往上爬（漂移！）。75批后：点直接跳到红线以上（失控！）。</div>
+    </div>
+  </div>
+
+  <h3 style="color:var(--accent2);margin-top:24px;">📉 下半部分：R 图（监控"波动大小"）</h3>
+  <div class="annotation-grid">
+    <div class="anno">
+      <b>🟠 橙色折线（R）</b>
+      <div class="what">每批5片的厚度极差</div>
+      <div class="meaning">R = 这一批最厚 - 最薄。R越大，这一批5片越不均匀。</div>
+    </div>
+    <div class="anno good">
+      <b>🟢 绿色实线（CL=9.6）</b>
+      <div class="what">极差中心线</div>
+      <div class="meaning">R的平均值。9.6nm意味着正常一批5片最多差9.6nm。</div>
+    </div>
+    <div class="anno warn">
+      <b>🔴 红色虚线（UCL=20.2）</b>
+      <div class="what">极差控制上限</div>
+      <div class="meaning">只有上限没有下限！R≥0是数学必然，但R不能太大。R超过UCL=这一批5片内出现了异常值。</div>
+    </div>
+    <div class="anno caution">
+      <b>👀 怎么读这张图</b>
+      <div class="what">本图R基本都在UCL下方</div>
+      <div class="meaning">R图整体在控制内！说明虽然X-bar漂了（中心偏移），但每批内部的波动没变大——是<b>系统性偏移</b>（如pad老化），不是随机噪声。</div>
+    </div>
+  </div>
+
+  <div class="golden">
+    <h3>🎯 这张图的核心信息</h3>
+    <p>① <b>X-bar从40批后开始系统性上漂</b>，75批后跳到UCL以上——这就是第11天的"pad老化"和第26天的"slurry异常"两个故障。</p>
+    <p>② <b>R图整体正常</b>——说明漂移是渐进的、可预测的，不是突发故障。工程师有时间预警和处理。</p>
+    <p>③ <b>UCL/LCL=±3σ</b>（≈ 99.73%置信区间）——这意味着正常情况下3000批里只有1批会因随机原因跑出去；如果频繁跑出去，一定是工艺出了问题。</p>
+  </div>
+</div>
+
+<!-- =================== 第三部分：图2详解 =================== -->
+<div class="figure-block" id="fig2">
+  <h2><span class="fig-num">2</span>SPC自动监控：判异报警图</h2>
+  <p class="fig-intro">这是"自动化SPC"的图——红色圆圈是程序自动判出来的"异常点"。面试时拿这张图能直接讲"我实现了Western Electric判异算法"。</p>
+  <img src="print/alarm_chart.png" alt="报警图">
+
+  <h3 style="color:var(--accent2);margin-top:24px;">🔴 红圈是什么？</h3>
+  <p>红圈 = 触发了Western Electric 4条判异规则中<b>任意一条</b>的点。一旦出现红圈，意味着该批次需要被PIE工程师"investigate"（调查原因）。</p>
+
+  <div class="annotation-grid">
+    <div class="anno warn">
+      <b>🔴 后段密集红圈（70批之后）</b>
+      <div class="what">连续触发多条规则</div>
+      <div class="meaning">说明工艺已经严重漂移，规则1（超3σ）、规则2（连续9点同侧）、规则3（连续6点趋势）全部命中。</div>
+    </div>
+    <div class="anno caution">
+      <b>🟠 中段零星红圈（40-70批）</b>
+      <div class="what">多为规则4（2σ警戒）</div>
+      <div class="meaning">虽然没超3σ，但已经接近控制限——这就是SPC的"早期预警"价值，比等到OOS再发现强100倍。</div>
+    </div>
+    <div class="anno good">
+      <b>🟢 前段无红圈（0-40批）</b>
+      <div class="what">正常波动</div>
+      <div class="meaning">完全在统计控制内，工艺健康。</div>
+    </div>
+    <div class="anno">
+      <b>💡 这张图的价值</b>
+      <div class="what">从"看图"到"自动报警"</div>
+      <div class="meaning">在真实Fab，工程师不可能24小时盯控制图，必须用程序自动判断。这张图展示的就是"程序怎么做"——把"老师傅凭经验"转化为"算法自动执行"。</div>
+    </div>
+  </div>
+
+  <div class="golden">
+    <h3>🎯 面试讲这张图的标准话术</h3>
+    <p>"我实现了一套SPC自动监控系统，基于Western Electric规则4条判异标准，能在厚度超出3σ控制限前提前15天预警。第11天开始研磨垫老化，第15天规则3就报警了；第26天slurry切换出错，第26天规则1就立刻报警。SPC的<b>核心价值就是让工艺问题暴露在产品报废之前</b>。"</p>
+  </div>
+</div>
+
+<!-- =================== 第四部分：图3详解 =================== -->
+<div class="figure-block" id="fig3">
+  <h2><span class="fig-num">3</span>4宫格总报告（综合呈现）</h2>
+  <p class="fig-intro">这是给老板/客户看的"一页纸总结"，也是你简历附件的最佳选择——一个图覆盖了"发现→分析→结论→决策"全流程。</p>
+  <img src="print/final_report.png" alt="4宫格总报告">
+
+  <h3 style="color:var(--accent2);margin-top:24px;">(a) 每日均值趋势 — 两次异常清晰可见</h3>
+  <div class="annotation-grid">
+    <div class="anno">
+      <b>🟢 绿色阴影区（485-515）</b>
+      <div class="what">规格范围（规格限）</div>
+      <div class="meaning">产品合格的厚度区间。这条绿带是"生死线"——掉出去就是废片。</div>
+    </div>
+    <div class="anno caution">
+      <b>🟡 黄色虚线（第11天）</b>
+      <div class="what">"研磨垫老化"开始</div>
+      <div class="meaning">从这一天起，模拟pad逐渐磨损，厚度每天缓慢增加。</div>
+    </div>
+    <div class="anno warn">
+      <b>🔴 红色虚线（第26天）</b>
+      <div class="what">"Slurry切换异常"</div>
+      <div class="meaning">slurry配方换错了，磨不动了，厚度瞬间失控。</div>
+    </div>
+  </div>
+
+  <h3 style="color:var(--accent2);margin-top:24px;">(b) 厚度分布直方图 + 规格限</h3>
+  <div class="annotation-grid">
+    <div class="anno">
+      <b>📊 紫色直方图</b>
+      <div class="what">所有wafer厚度的分布</div>
+      <div class="meaning">横轴=厚度，纵轴=频次（这一厚度有多少片wafer）。</div>
+    </div>
+    <div class="anno warn">
+      <b>🔴 LSL/USL（规格线）</b>
+      <div class="what">485nm和515nm</div>
+      <div class="meaning">两条红色虚线。直方图必须"塞"在两条线之间。如果有任何柱子超出，意味着有产品报废。</div>
+    </div>
+    <div class="anno caution">
+      <b>👀 看图要点</b>
+      <div class="what">右尾巴出USL了！</div>
+      <div class="meaning">右侧（约515-520nm）有数据已经越界——这就是D26-30异常期的废片来源。</div>
+    </div>
+  </div>
+
+  <h3 style="color:var(--accent2);margin-top:24px;">(c) 分阶段过程能力Cpk — 能力退化定位</h3>
+  <div class="annotation-grid">
+    <div class="anno good">
+      <b>🟢 正常期 D1-10：Cpk=1.25</b>
+      <div class="what">过程能力临界（合格但不强）</div>
+      <div class="meaning">工艺稳定，但余量不大。这是Cpk的"安全值"——足够用，但还有改进空间。</div>
+    </div>
+    <div class="anno caution">
+      <b>🟡 漂移期 D11-25：Cpk=0.97</b>
+      <div class="what">过程能力不足！</div>
+      <div class="meaning">已经开始出不合格品了！Cpk<1.00是<b>红线</b>，意味着这15天里工程师必须立刻行动。</div>
+    </div>
+    <div class="anno warn">
+      <b>🔴 异常期 D26-30：Cpk=-0.08</b>
+      <div class="what">完全失控</div>
+      <div class="meaning">负的Cpk！说明<b>连"平均值"都已经掉到规格外</b>了。这5天的产品必须全部报废。</div>
+    </div>
+  </div>
+
+  <div class="golden">
+    <h3>🎯 这张4宫格图的"故事线"</h3>
+    <p><b>把四张子图按时间顺序串起来：</b></p>
+    <p>① 工艺健康期（D1-10）→ ② pad开始老化（D11）→ ③ SPC规则第15天就报警（早于产品报废）→ ④ 漂移15天，工程师没处理 → ⑤ 第26天slurry异常 → ⑥ 工艺彻底崩溃 → ⑦ Cpk从1.25掉到-0.08，厚度直方图右尾巴越界。</p>
+    <p><b>这就是一个完整的"过程能力衰退案例"</b>，面试拿这张图能讲10分钟。</b></p>
+  </div>
+</div>
+
+<!-- =================== 第五部分：面试怎么讲 =================== -->
+<h2 style="color:#fff;border-left:4px solid var(--accent2);padding-left:12px;" id="part5">⑤ 面试怎么用这套图（最关键）</h2>
+
+<div class="term-card">
+  <h3>面试开场（30秒抓住面试官）</h3>
+  <div class="interview">
+    "我做了一个CMP工序SPC监控的项目，模拟了30天×3批×25片的厚度数据。我用Python实现了X-bar/R控制图、Western Electric 4条判异规则和Cpk过程能力分析。在我的模拟数据里，第11天研磨垫开始老化，第15天我的判异算法就报警了，比产品超规格早15天预警——这正是SPC在真实Fab里的价值。"
+  </div>
+</div>
+
+<div class="term-card">
+  <h3>被追问"OOC和OOS区别"时</h3>
+  <div class="interview">
+    "OOC是统计过程失控，比如我的判异规则1：X-bar超出控制限±3σ；规则2：连续9点在中心线同侧——但OOC不一定是OOS，产品可能还在规格内。OOS是超出规格限USL/LSL，产品一定不合格。我的项目里D11-25阶段就是OOC（控制限报警）但部分批次还OOS，D26-30才完全OOS。"
+  </div>
+</div>
+
+<div class="term-card">
+  <h3>被追问"Cpk怎么算"时</h3>
+  <div class="interview">
+    "Cpk = min((USL-μ)/3σ, (μ-LSL)/3σ)，其中μ是样本均值，σ是样本标准差。取值≥1.33能力充足，1.00~1.33临界，<1.00不足。我的项目分阶段算了：正常期1.25（临界）、漂移期0.97（不足）、异常期-0.08（完全失控）。"
+  </div>
+</div>
+
+<div class="term-card">
+  <h3>被追问"为什么用X-bar和R图"时</h3>
+  <div class="interview">
+    "X-bar图监控过程均值是否漂移，R图监控过程波动是否变大——两者一起用，业内叫X-bar/R图，是工序级SPC最经典也是最基础的组合。逻辑是：先看R图稳不稳定（必须先稳），再看X-bar准不准。如果R都不稳，X-bar就没意义。"
+  </div>
+</div>
+
+<div class="term-card">
+  <h3>被追问"4条判异规则具体是什么"时</h3>
+  <div class="interview">
+    "Western Electric规则有8条，我实现了最常用的4条：①任1点超3σ（最严）；②连续9点在中心线同侧（系统偏移）；③连续6点单调趋势（持续漂移）；④连续3点中2点超2σ（早期预警）。我的项目里D11-25阶段规则3最先触发（pad老化），D26起规则1触发（slurry异常）。"
+  </div>
+</div>
+
+<div class="term-card">
+  <h3>被追问"这个项目对你有什么提升"时</h3>
+  <div class="interview">
+    "三个层面：①统计学层面，真正理解了均值/极差/标准差/Cpk在生产现场怎么用，不再是课本公式；②Python层面，把数据分析能力用在了一个工业场景，能直接迁移到Fab的真实产线数据；③工程思维层面，理解了'为什么SPC比直接看spec更值钱'——它是<b>让工艺问题暴露在产品报废之前</b>，这是良率工程师的核心价值。"
+  </div>
+</div>
+
+<div class="golden">
+  <h3>📌 简历上怎么写这个项目（一句话版本）</h3>
+  <p style="font-family:monospace;background:var(--panel2);padding:14px;border-radius:6px;color:var(--text);">
+  CMP工序SPC监控系统（Python）：基于X-bar/R控制图和Western Electric 4条判异规则，实现CMP厚度数据的自动监控与异常预警；分阶段Cpk分析（1.25→0.97→-0.08）准确还原了"过程能力退化"全过程，规则3比产品超规格早15天预警。
+  </p>
+</div>
+
+<footer>
+  本手册为鹏博项目C的图解配套文档 · 配合作战手册使用
+</footer>
+
+</div>
+</body>
+</html>
